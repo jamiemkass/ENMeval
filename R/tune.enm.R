@@ -280,8 +280,9 @@ cv.enm <- function(d, enm, partitions, tune.tbl.i, doClamp, other.settings,
                           left = other.settings$clamp.directions$left, 
                           right = other.settings$clamp.directions$right, 
                           categoricals = other.settings$categoricals)
-      occs.val.z <- val.z[1:nrow(occs.val.z),]
-      if(nrow(bg.val.z) > 0) bg.val.z <- val.z[(nrow(occs.val.z)+1):nrow(bg.val.z),]  
+      n.occs <- nrow(occs.val.z)
+      occs.val.z <- val.z[seq_len(n.occs), , drop = FALSE]
+      bg.val.z <- val.z[n.occs + seq_len(nrow(bg.val.z)), , drop = FALSE]
     }
     
     # define model arguments for current model k
