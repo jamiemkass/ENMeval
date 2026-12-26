@@ -177,22 +177,19 @@ ENMnulls <- function(e, mod.settings, no.iter,
   ## checks
   # model settings are all single entries
   if(!all(sapply(mod.settings, length) == 1)) stop("Please input a single set of model settings.")
-  # model settings are correct for input algorithm and are entered in the right order -- 
-  #if not, put them in the right order, else indexing models later will fail because the model 
-  # name will be incorrect
+  # Check model settings before matching the empirical model.
   if(e@algorithm %in% c("maxent.jar", "maxnet")) {
     if(length(mod.settings) != 2) {
       stop("Please input two complexity settings (fc [feature classes] and rm [regularization
            multipliers]) for mod.settings for maxent.jar and maxnet models.")
     }
-    if(all(names(mod.settings) %in% c("fc", "rm"))) {
-      if(!all(names(mod.settings) == c("fc", "rm"))) {
-        mod.settings <- mod.settings[c("fc", "rm")]
-      }
-    }else{
+    if(!setequal(names(mod.settings), c("fc", "rm"))) {
       stop('Please input only "fc" (feature classes) and "rm" (regularization multipliers) for
            mod.settings for maxent.jar and maxnet models.')
     }
+    # ENMevaluate names models in the order supplied in tune.args.
+    tune.order <- intersect(names(e@tune.settings), c("fc", "rm"))
+    mod.settings <- mod.settings[tune.order]
   }else if(e@algorithm == "bioclim") {
     if(length(mod.settings) != 1) {
       stop("Please input one complexity setting (tails) for mod.settings for BIOCLIM models.")
